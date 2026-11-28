@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Vortex<span>Shop</span></h2>
+        <p class="eyebrow">SECURITY CENTER</p>
+
+        <a href="#overview">◈ Overview</a>
+        <a href="#websites">▤ My Websites</a>
+        <a href="#history">◷ Scan History</a>
+
+        <form method="POST" action="/logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout">Sign out ↗</button>
+        </form>
+    </aside>
+
+    <main class="main" id="overview">
+        <header>
+            <div>
+                <p class="eyebrow">WEBSITE PROTECTION</p>
+                <h1>Security Dashboard</h1>
+            </div>
+            <span class="online">● SYSTEM READY</span>
+        </header>
+
+        <section class="stats">
+            <article class="card">
+                <p>Registered websites</p>
+                <h2>{{ websites|length }}</h2>
+            </article>
+
+            <article class="card">
+                <p>Recent scans</p>
+                <h2>{{ scans|length }}</h2>
+            </article>
+
+            <article class="card">
+                <p>Security platform</p>
+                <h2>Active</h2>
+            </article>
+        </section>
+
+        <section class="card website-section" id="websites">
+            <h2>Connect a website</h2>
+            <p class="muted">
+                Add a public HTTPS website that you own or are authorized to assess.
+            </p>
+
+            <form action="/add-website" method="POST" class="add-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input name="name"
+                       placeholder="Website name"
+                       maxlength="100"
+                       required>
+
+                <input name="url"
+                       type="url"
+                       placeholder="https://example.com"
+                       maxlength="500"
+                       required>
+
+                <button type="submit">+ Add Website</button>
+            </form>
+        </section>
+
+        <section class="card website-section">
+            <h2>Your websites</h2>
+
+            {% for website in websites %}
+            <div class="website-row">
+                <div class="website-info">
+                    <h3>{{ website.name }}</h3>
+                    <a href="{{ website.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        {{ website.url }} ↗
+                    </a>
+                </div>
+
+                <div class="actions">
+                    <form method="POST"
+                          action="/scan/{{ website.id }}">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <button>Scan security</button>
+                    </form>
+
+                    <form method="POST"
+                          action="/delete/{{ website.id }}"
+                          onsubmit="return confirm('Remove this website and its scan history?')">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <button class="danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <p class="muted">No websites added yet.</p>
+            {% endfor %}
+        </section>
+
+        <section class="card website-section" id="history">
+            <h2>Recent scan history</h2>
+
+            {% for scan in scans %}
+            <div class="history-row">
+                <span>Scan #{{ scan.id }}</span>
+                <span>{{ scan.status }}</span>
+                <strong>{{ scan.score }}% header presence</strong>
+            </div>
+            {% else %}
+            <p class="muted">No scan history yet.</p>
+            {% endfor %}
+        </section>
+
+        <footer>VortexShop Security Center · Authorized website checks</footer>
+    </main>
+</div>
+{% endblock %}
