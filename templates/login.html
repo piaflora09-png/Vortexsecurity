@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <div class="logo">V</div>
+    <p class="eyebrow">SECURITY CONTROL CENTER</p>
+    <h1>Vortex<span>Shop</span></h1>
+    <p class="muted">Secure your digital workspace.</p>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Administrator password</label>
+        <input type="password"
+               name="password"
+               placeholder="Enter password"
+               required>
+
+        <button type="submit">Access Dashboard ↗</button>
+    </form>
+</div>
+{% endblock %}
